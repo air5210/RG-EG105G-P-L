@@ -1,6 +1,9 @@
-# RG-EG105G-P-L 路由器增强
+# 锐捷 ReyeeOS 路由器增强（RG-EG105G-P-L / RG-EW1200G-PRO）
 
-> 给一台只有 **121 MB 内存、3.8 MB overlay** 的锐捷 RG-EG105G-P-L，加一套真正能用的独立管理台。
+> 给内存只有 121 MB、overlay 3.8~6.1 MB 的锐捷机顶盒级路由器，加一套真正能用的独立管理台。
+>
+> **支持机型**：`RG-EG105G-P-L`（ReyeeOS 2.x / 内核 4.4 / musl）、`RG-EW1200G-PRO`（ReyeeOS 1.380 / 内核 3.10 / uClibc）。
+> 同一份代码 + 同一个部署脚本，按机型档案自动适配。
 >
 > 不刷机、不替换固件：原厂 80/443 保留，额外在 **5544** 启动 lighttpd + Lua CGI；
 > FRP、Trojan、WireGuard、DDNS、防火墙、状态趋势、企业微信/钉钉通知都在一个页面里管理。
@@ -55,6 +58,7 @@ flowchart LR
 | `bin/wg-bundle.tar.gz` | WireGuard 用户态单二进制 `wg`（wireguard-go v0.0.20230223 + wgctrl 配置工具合并，UPX） | 853 KB | `fb912067544b4a4ba25580b367c69a35b3c443b339f9dafbf728b3595d9355ba` |
 | `bin/xfrpc-bundle-509982.tar.gz` | xfrpc 5.09.982（OpenWrt 官方编译版 + OpenSSL3/libevent2/json-c 依赖，支持 frps≥0.69 wireProtocol v2） | 2.03 MB | `a2338007cb974bfa7e0bca8718f23d1215a7a139624aae0024c327c7105050bd` |
 
+| `bin/ld-musl-mipsel-sf.so.1` | musl 动态加载器（OpenWrt 23.05.5 `libc_1.2.4-4` 的 `lib/libc.so`），uClibc 固件跑 musl 版 xfrpc 必需；EG 不需要 | 708 KB | `92454195384c0c3aee2c0f535462a8e2b8ebb341071486c61c82e6660cded985` |
 > 说明：项目早期使用过官方 frpc 0.58.1 / 0.71.0（约 15~17 MB），后因内存（121 MB）与
 > frps 0.71 的 wireProtocol v2 兼容要求改用 xfrpc 5.09.982，官方 frpc 不再内置，
 > 需要时请自行从 [fatedier/frp releases](https://github.com/fatedier/frp/releases) 下载
