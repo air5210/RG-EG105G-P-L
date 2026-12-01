@@ -121,45 +121,41 @@ flowchart LR
 
 ## 下载方式（必须走 API，raw 直连不通）
 
-
-
 国内网络对 `raw.githubusercontent.com` / `objects.githubusercontent.com` 基本不可达，
+但 `api.github.com` 通常**直连可用**。
 
-但 `api.github.com` 通常**直连可用**。本仓库统一使用 **Contents API** 取文件：
+### 推荐：Git Blobs API（大文件也可靠）
 
-
+Contents API 对 **>1 MB 的文件不返回 content**（`"content": ""`），要用该文件的
+**git blob sha** 走 Blobs API：
 
 ```sh
+# 1) 拿文件的 blob sha（列表里每个条目都带 sha 字段）
+curl -s "https://api.github.com/repos/air5210/RG-EG105G-P-L/contents/bin" \
+  | python -c "import json,sys; [print(i['name'], i['sha']) for i in json.load(sys.stdin)]"
 
-# 示例：下载 trojan-bundle.tar.gz
+# 2) 用 blob sha 取内容（返回 JSON，content 为 base64，上限 100 MB）
+curl -s "https://api.github.com/repos/air5210/RG-EG105G-P-L/git/blobs/<BLOB_SHA>" \
+  | python -c "import json,sys,base64; sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)['content']))" \
+  > xfrpc-bundle-mipsel.tar.gz
 
-curl -H "Accept: application/vnd.github.raw" -o trojan-bundle.tar.gz \
-
-  "https://api.github.com/repos/air5210/RG-EG105G-P-L/contents/bin/trojan-bundle.tar.gz"
-
-
-
-# 校验
-
+# 3) 校验（务必做）
 sha256sum -c checksums.txt
-
 ```
 
+### 不推荐：raw 媒体类型
 
+`-H "Accept: application/vnd.github.raw"` 语法上可用，但**部分网络环境的中间设备会污染
+这条链路**——实测出现过返回 HTML 错误页、内容被截断（1.3 MB 的文件只下到 986 KB，
+SHA-256 完全不符）。如果只能用这个方式，**必须**用 `checksums.txt` 校验，不过就是被污染了。
+
+> 管理台已在下载侧做防护：frp / wg 下载后会验 ELF 头或 `tar tzf`，内容异常直接拒收并提示
+> 改用本地上传，不会把坏文件装上设备。
 
 要点：
 
-
-
-- **必须带** `-H "Accept: application/vnd.github.raw"`，否则 Contents API 默认返回
-
-  JSON 包装（含 base64 的 JSON 文本），而不是文件本体；
-
-- 该方式对 >1 MB 文件同样有效（raw 媒体类型上限 100 MB）；
-
-- 匿名访问限速 60 次/小时/IP，自动化下载请低频使用（本管理台仅在二进制缺失时下载一次）。
-
-
+- 匿名访问限速 60 次/小时/IP；
+- 带 PAT 可提高限额（本次批量上传即用 PAT）。
 
 ## 配套管理台
 
